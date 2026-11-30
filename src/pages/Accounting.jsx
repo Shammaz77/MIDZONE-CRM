@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Plus, Trash2, TrendingUp, Receipt, PiggyBank, Percent, Download, Copy, HandCoins } from 'lucide-react'
-import { useStore, bookingTotals, exCurrency, toAED, staffName, contactName, receiptNo, ROLE_USER } from '../store'
+import { useStore, bookingTotals, exCurrency, toAED, staffName, contactName, receiptNo, actingUser } from '../store'
 import { EXPENSE_CATEGORIES, TODAY } from '../data'
 import { PageHeader, Card, Badge, Table, Modal, Field, Stat, Tabs, Select, Progress, Avatar } from '../components/ui'
 import { aed, money, fmtDate, sum, downloadCSV } from '../utils'
@@ -22,7 +22,7 @@ export function eventPL(db, ex) {
 
 export default function Accounting() {
   const { db, expensesOps, budgetsOps, payoutsOps, staffOps, role, notify } = useStore()
-  const me = ROLE_USER[role]
+  const me = actingUser(role)
   const [exF, setExF] = useState('')
   const [typeF, setTypeF] = useState('')
   const [exp, setExp] = useState(null)

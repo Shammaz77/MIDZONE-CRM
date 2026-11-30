@@ -6,6 +6,7 @@ import { addDays, daysFromToday, fmtRange, money, nextId, nowStamp, sum } from '
 // Single app database, seeded with demo data and saved to localStorage so the admin CRM,
 // the public booking site and the client portal (even in other tabs) all share it.
 const KEY = 'greenstage-exhibitions-crm-v2'
+const SESSION_KEY = 'greenstage-crm-session'
 const fresh = () => ({
   contacts: seed.contacts, opportunities: seed.opportunities, quotations: seed.quotations,
   exhibitions: seed.exhibitions, bookings: seed.bookings, payments: seed.payments,
@@ -172,7 +173,10 @@ const StoreContext = createContext(null)
 export function StoreProvider({ children }) {
   const [db, setDbState] = useState(load)
   const dbRef = useRef(db)
-  const [role, setRole] = useState('Management')
+  const [session, setSession] = useState(() => { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) } catch { return null } })
+  const sessionStaff = session ? db.staff.find((x) => x.id === session.staffId && x.active) : null
+  const [role, setRole] = useState(() => sessionStaff?.role ?? 'Management')
+  SESSION_STAFF = sessionStaff ?? null
   const [toast, setToast] = useState(null)
   const ran = useRef(false)
   const setDb = (next) => { dbRef.current = next; setDbState(next) }
@@ -185,6 +189,22 @@ export function StoreProvider({ children }) {
     window.addEventListener('storage', sync)
     return () => window.removeEventListener('storage', sync)
   }, [])
+
+  // demo sign-in: any active staff email with the shared demo password
+  const login = (email, password) => {
+    const st = dbRef.current.staff.find((x) => x.email.toLowerCase() === String(email).trim().toLowerCase())
+    if (!st) return 'No staff account found for this email'
+    if (!st.active) return 'This account is disabled. Ask an administrator to re-activate it.'
+    if (password !== DEMO_PASSWORD) return 'Incorrect password'
+    const next = { staffId: st.id, at: nowStamp() }
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(next)) } catch { /* storage unavailable */ }
+    setSession(next); setRole(st.role)
+    return null
+  }
+  const logout = () => {
+    try { localStorage.removeItem(SESSION_KEY) } catch { /* storage unavailable */ }
+    setSession(null); setRole('Management')
+  }
 
   const notify = (msg) => {
     setToast(msg)
@@ -550,7 +570,7 @@ export function StoreProvider({ children }) {
   })
 
   const value = {
-    db, getDb: () => dbRef.current, update, role, setRole, notify, toast,
+    db, getDb: () => dbRef.current, update, role, setRole, notify, toast, session, sessionStaff, login, logout,
     can: (key) => seed.ROLE_ACCESS[role].includes(key),
     addContact, updateContact, logComm, addOpportunity, updateOpportunity,
     generateQuote, newQuote, updateQuote, sendQuote, acceptQuote, requestApproval, decideApproval,
@@ -579,3 +599,7 @@ export const useStore = () => useContext(StoreContext)
 
 // staff user represented by each role in the demo
 export const ROLE_USER = { 'Management': 'U1', 'Sales Executive': 'U2', 'Event Operations': 'U5', 'Finance': 'U6' }
+// the staff member acting in the CRM: the signed-in user, or (when Management previews another role) that role's demo user
+let SESSION_STAFF = null
+export const actingUser = (role) => (SESSION_STAFF && SESSION_STAFF.role === role ? SESSION_STAFF.id : ROLE_USER[role])
+export const DEMO_PASSWORD = 'demo1234'

@@ -1,5 +1,6 @@
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { StoreProvider } from './store'
+import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { StoreProvider, useStore } from './store'
+import Login from './pages/Login'
 import Layout, { Restricted } from './components/Layout'
 import Dashboard from './pages/Dashboard'
 import Contacts from './pages/Contacts'
@@ -26,6 +27,14 @@ const routes = [
   ['exhibitions', Exhibitions], ['coordination', Coordination], ['payments', Payments], ['accounting', Accounting], ['inbox', Inbox], ['automation', Automation], ['settings', Settings],
 ]
 
+// staff pages need a signed-in user; the booking site and client portal stay public
+function RequireAuth({ children }) {
+  const { session } = useStore()
+  const loc = useLocation()
+  if (!session) return <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />
+  return children
+}
+
 export default function App() {
   return (
     <StoreProvider>
@@ -34,8 +43,9 @@ export default function App() {
           {/* client-facing */}
           <Route path="book" element={<BookingSite />} />
           <Route path="portal" element={<Portal />} />
+          <Route path="login" element={<Login />} />
           {/* staff CRM */}
-          <Route element={<Layout />}>
+          <Route element={<RequireAuth><Layout /></RequireAuth>}>
             <Route index element={<Dashboard />} />
             {routes.map(([key, Page]) => (
               <Route key={key} path={`${key}/*`} element={<Restricted module={key}><Page /></Restricted>} />

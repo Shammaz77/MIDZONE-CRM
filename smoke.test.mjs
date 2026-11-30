@@ -70,6 +70,8 @@ for (const id of ['B-5001', 'B-5003', 'B-5004', 'B-4901']) for (const sec of ['p
 }
 const P = (await vite.ssrLoadModule('/src/public/Portal.jsx')).default
 const B = (await vite.ssrLoadModule('/src/public/BookingSite.jsx')).default
+const Lg = (await vite.ssrLoadModule('/src/pages/Login.jsx')).default
+set({}); run('Staff login', wrap(Lg, '/login'))
 set({}); run('Portal login', wrap(P, '/portal')); run('BookingSite', wrap(B, '/book'))
 for (const u of ['C-101', 'C-102', 'C-104', 'C-110', 'C-106']) for (const t of ['Overview', 'Proposals', 'My bookings', 'Exhibitor kit', 'Packages', 'Company profile']) { set({ __USER: u, __PTAB: t }); run(`Portal ${u} ${t}`, wrap(P, '/portal')) }
 

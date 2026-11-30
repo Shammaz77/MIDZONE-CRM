@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import { ArrowLeft, Plus, Send, Trash2, CheckCircle2, FileText, ShieldCheck, ShieldAlert, Gift, Percent, FileDown, XCircle, MessagesSquare, Package } from 'lucide-react'
-import { useStore, quoteTotals, contactOf, contactName, exhibitionOf, addonPrice, approvalNeeded, approvalOk, staffName, exCurrency, ROLE_USER, discountPct, discountLabel } from '../store'
+import { useStore, quoteTotals, contactOf, contactName, exhibitionOf, addonPrice, approvalNeeded, approvalOk, staffName, exCurrency, discountPct, discountLabel, actingUser } from '../store'
 import { QUOTE_STATUSES, APPROVAL, company, TODAY } from '../data'
 import { PageHeader, Card, Badge, Table, SearchBox, Stat, Field, Modal, printDoc } from '../components/ui'
 import { money, fmtDate, fmtRange } from '../utils'
@@ -95,7 +95,7 @@ function QuoteEditor({ quote, onBack }) {
   const ex = exhibitionOf(db, quote.exhibitionId)
   const ct = contactOf(db, quote.contactId)
   const t = quoteTotals(db, quote)
-  const me = ROLE_USER[role]
+  const me = actingUser(role)
   const locked = ['Approved', 'Rejected'].includes(quote.status)
   const needs = approvalNeeded(quote)
   const ok = approvalOk(quote)

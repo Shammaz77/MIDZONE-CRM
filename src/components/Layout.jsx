@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react'
-import { NavLink, Outlet, useLocation, Link } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate, Link } from 'react-router-dom'
 import {
   LayoutDashboard, Users, Target, FileText, Ticket, CalendarRange, Wallet, Mail, Zap, Settings,
-  Bell, Menu, ShieldCheck, Globe, UserCircle2, ExternalLink, ClipboardCheck, PieChart, LayoutGrid, X, CalendarDays, Video, TicketPercent, UserPlus,
+  Bell, Menu, ShieldCheck, Globe, UserCircle2, ExternalLink, ClipboardCheck, PieChart, LayoutGrid, X, CalendarDays, Video, TicketPercent, UserPlus, LogOut, ChevronDown, Eye,
 } from 'lucide-react'
-import { useStore, bookingTotals, contactName, ROLE_USER } from '../store'
+import { useStore, bookingTotals, contactName, actingUser } from '../store'
 import { ROLES } from '../data'
 import { Avatar } from './ui'
 import { money } from '../utils'
@@ -44,13 +44,18 @@ const TAB_PREF = ['dashboard', 'contacts', 'bookings', 'inbox']
 const SHORT = { dashboard: 'Home', calendar: 'Calendar', meetings: 'Meetings', coupons: 'Coupons', leads: 'Leads', contacts: 'Clients', sales: 'Sales', quotations: 'Quotes', bookings: 'Bookings', exhibitions: 'Events', coordination: 'Exhibitors', payments: 'Payments', accounting: 'Accounts', inbox: 'Inbox', automation: 'Automation', settings: 'Settings' }
 
 export default function Layout() {
-  const { db, role, setRole, can } = useStore()
+  const { db, role, setRole, can, sessionStaff, logout, notify } = useStore()
+  const navigate = useNavigate()
+  const [prof, setProf] = useState(false)
   const [open, setOpen] = useState(false)
   const [bell, setBell] = useState(false)
   const [more, setMore] = useState(false)
   const loc = useLocation()
-  useEffect(() => { setMore(false); setBell(false) }, [loc.pathname])
-  const user = db.staff.find((s) => s.id === ROLE_USER[role])
+  useEffect(() => { setMore(false); setBell(false); setProf(false) }, [loc.pathname])
+  const user = sessionStaff ?? db.staff.find((s) => s.id === actingUser(role))
+  const canPreview = sessionStaff?.role === 'Management' // only management may preview other roles
+  const previewing = sessionStaff && role !== sessionStaff.role
+  const signOut = () => { const n = user.name.split(' ')[0]; logout(); navigate('/login', { replace: true }); notify(`Signed out. See you soon, ${n}`) }
   const unread = db.emails.filter((m) => m.folder === 'Inbox' && !m.read).length + db.whatsapp.filter((w) => w.dir === 'in' && !w.seen).length
   const approvals = db.quotations.filter((q) => q.approval?.status === 'Pending')
   const visas = db.bookings.flatMap((b) => (b.coord?.visa ?? []).filter((v) => v.status === 'Requested').map((v) => ({ b, v })))
@@ -110,14 +115,14 @@ export default function Layout() {
           <Link to="/" className="topbar-logo"><img src={logoColor} alt="Midpoint" /><span>Midpoint</span></Link>
           <div className="topbar-title">{NAV.flatMap((g) => g.items).find((i) => i.to === loc.pathname || (i.to !== '/' && loc.pathname.startsWith(i.to)))?.label ?? 'Dashboard'}</div>
           <div className="topbar-right">
-            <label className="role-switch" title="Preview the CRM as a different role">
+            {canPreview && <label className="role-switch" title="Preview the CRM as a different role">
               <span>View as</span>
               <select value={role} onChange={(e) => setRole(e.target.value)}>
                 {ROLES.map((r) => <option key={r}>{r}</option>)}
               </select>
-            </label>
+            </label>}
             <div className="bell-wrap">
-              <button className="icon-btn" onClick={() => setBell(!bell)} aria-label="Notifications">
+              <button className="icon-btn" onClick={() => { setBell(!bell); setProf(false) }} aria-label="Notifications">
                 <Bell size={19} />{alerts.length > 0 && <span className="dot">{alerts.length}</span>}
               </button>
               {bell && (
@@ -130,16 +135,31 @@ export default function Layout() {
                 </div>
               )}
             </div>
-            <div className="user-chip">
-              <Avatar name={user.name} size={32} />
-              <div>
-                <div className="user-name">{user.name}</div>
-                <div className="user-role">{role}</div>
-              </div>
+            <div className="bell-wrap">
+              <button className={`user-chip profile-btn ${prof ? 'open' : ''}`} onClick={() => { setProf(!prof); setBell(false) }} aria-haspopup="menu" aria-expanded={prof}>
+                <Avatar name={user.name} size={32} />
+                <div>
+                  <div className="user-name">{user.name}</div>
+                  <div className="user-role">{previewing ? `Viewing as ${role}` : role}</div>
+                </div>
+                <ChevronDown size={15} className="profile-caret" />
+              </button>
+              {prof && (
+                <div className="dropdown profile-menu" role="menu">
+                  <div className="profile-menu-head">
+                    <Avatar name={user.name} size={42} />
+                    <div style={{ minWidth: 0 }}><div className="strong">{user.name}</div><div className="muted small">{user.email}</div><span className="badge badge-gray" style={{ marginTop: 4 }}>{sessionStaff?.role ?? role}</span></div>
+                  </div>
+                  {previewing && <button className="profile-item" onClick={() => { setRole(sessionStaff.role); setProf(false) }}><Eye size={16} /> Stop previewing ({role})</button>}
+                  {can('settings') && <Link className="profile-item" to="/settings" onClick={() => setProf(false)}><Settings size={16} /> Settings</Link>}
+                  <a className="profile-item" href="#/portal" target="_blank" rel="noreferrer"><UserCircle2 size={16} /> Client portal</a>
+                  <button className="profile-item danger" onClick={signOut}><LogOut size={16} /> Sign out</button>
+                </div>
+              )}
             </div>
           </div>
         </header>
-        <main className="content" onClick={() => bell && setBell(false)}>
+        <main className="content" onClick={() => { if (bell) setBell(false); if (prof) setProf(false) }}>
           <Outlet />
         </main>
       </div>
@@ -166,10 +186,10 @@ export default function Layout() {
         <div className="sheet-user">
           <Avatar name={user.name} size={40} />
           <div className="grow"><div className="user-name">{user.name}</div><div className="user-role">{role}</div></div>
-          <label className="sheet-role">
+          {canPreview && <label className="sheet-role">
             <span>View as</span>
             <select value={role} onChange={(e) => setRole(e.target.value)}>{ROLES.map((r) => <option key={r}>{r}</option>)}</select>
-          </label>
+          </label>}
         </div>
         {NAV.map((g) => {
           const items = g.items.filter((i) => can(i.key))
@@ -194,6 +214,7 @@ export default function Layout() {
             <a className="sheet-tile" href="#/portal" target="_blank" rel="noreferrer"><span className="sheet-tile-icon"><UserCircle2 size={20} /></span><span>Client portal</span></a>
           </div>
         </div>
+        <button className="btn sheet-signout" onClick={signOut}><LogOut size={16} /> Sign out</button>
       </div>
     </div>
   )

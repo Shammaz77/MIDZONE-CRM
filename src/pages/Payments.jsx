@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Plus, Wallet, AlertTriangle, CalendarClock, CheckCircle2, Download, FileText, Receipt, Mail, MessageCircle, CalendarPlus, ListOrdered, Trash2, FileDown } from 'lucide-react'
-import { useStore, bookingTotals, contactName, toAED, invoiceNo, receiptNo, ROLE_USER } from '../store'
+import { useStore, bookingTotals, contactName, toAED, invoiceNo, receiptNo, actingUser } from '../store'
 import { TODAY, SUPPORTED_CURRENCIES } from '../data'
 import { PageHeader, Card, Badge, Table, Modal, Field, Stat, Tabs, Select, printDoc } from '../components/ui'
 import { InvoiceDoc, ReceiptDoc } from '../components/Docs'
@@ -10,7 +10,7 @@ const METHODS = ['Bank Transfer', 'Card', 'Cheque', 'Cash', 'Online (portal)']
 
 export default function Payments() {
   const { db, recordPayment, setSchedule, deferInstalment, sendPaymentReminder, role, notify } = useStore()
-  const me = ROLE_USER[role]
+  const me = actingUser(role)
   const [paying, setPaying] = useState(null)
   const [form, setForm] = useState({ amount: '', method: 'Bank Transfer', ref: '', date: TODAY })
   const [filter, setFilter] = useState('')

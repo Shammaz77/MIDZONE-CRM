@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Plus, Phone, Mail, MapPin, Download, Globe2, Star, Trash2, MessageCircle, StickyNote, History, UserPlus } from 'lucide-react'
-import { useStore, bookingTotals, staffName, countryOf, exhibitionOf, currencyOf, toAED, quoteTotals, receiptNo, ROLE_USER } from '../store'
+import { useStore, bookingTotals, staffName, countryOf, exhibitionOf, currencyOf, toAED, quoteTotals, receiptNo, actingUser } from '../store'
 import { CONTACT_TYPES, INSTITUTION_TYPES, DEPARTMENTS, COMM_TYPES, TODAY } from '../data'
 import { PageHeader, Card, Badge, Table, Modal, SearchBox, Select, Field, KV, Tabs, Stat } from '../components/ui'
 import { fmtDate, money, aed, sum, downloadCSV, waLink } from '../utils'
@@ -119,7 +119,7 @@ function InstitutionModal({ id, onClose }) {
   const bks = db.bookings.filter((b) => b.contactId === sel.id)
   const pays = db.payments.filter((p) => bks.some((b) => b.id === p.bookingId))
   const totals = bks.filter((b) => b.status !== 'Cancelled').map((b) => ({ b, t: bookingTotals(db, b) }))
-  const me = ROLE_USER[role]
+  const me = actingUser(role)
 
   const savePerson = () => {
     if (!person.name || !person.email) return notify('Name and email are required')

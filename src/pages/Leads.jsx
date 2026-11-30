@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus, UserPlus, GraduationCap, Briefcase, Stethoscope, BookOpen, Landmark, Languages, School, Award, Building2, Users, ArrowRightCircle, CheckCircle2, Mail, Phone, Globe, Download, CalendarClock, Trash2 } from 'lucide-react'
-import { useStore, staffName, exhibitionOf, countryOf, exCurrency, ROLE_USER } from '../store'
+import { useStore, staffName, exhibitionOf, countryOf, exCurrency, actingUser } from '../store'
 import { INSTITUTION_TYPES, SOURCES, LEAD_STATUSES, CONTACT_TYPES, COMM_TYPES, TODAY } from '../data'
 import { PageHeader, Card, Badge, Table, SearchBox, Field, Modal, Stat } from '../components/ui'
 import { fmtDate, addDays, money, downloadCSV } from '../utils'
@@ -28,7 +28,7 @@ const blankLead = (owner) => ({ name: '', instType: 'University', country: 'AE',
 
 export default function Leads() {
   const { db, addLead, role, notify } = useStore()
-  const me = ROLE_USER[role]
+  const me = actingUser(role)
   const [status, setStatus] = useState('')
   const [inst, setInst] = useState('')
   const [owner, setOwner] = useState('')
@@ -143,7 +143,7 @@ function LeadModal({ id, sales, onClose }) {
   const I = INST_ICON[lead.instType] ?? Building2
   const addNote = () => {
     if (!note.text.trim()) return
-    edit({ notes: [{ date: TODAY, by: ROLE_USER[role], ...note, text: note.text.trim() }, ...lead.notes], status: lead.status === 'New' ? 'Contacted' : lead.status })
+    edit({ notes: [{ date: TODAY, by: actingUser(role), ...note, text: note.text.trim() }, ...lead.notes], status: lead.status === 'New' ? 'Contacted' : lead.status })
     setNote({ ...note, text: '' }); notify('Activity logged')
   }
   const startConvert = () => {

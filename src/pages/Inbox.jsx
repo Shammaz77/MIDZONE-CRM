@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Inbox as InboxIcon, Send, Zap, PenSquare, Reply, Eye, MousePointerClick, Link2, RefreshCw, MessageCircle, Mail, FileText, BarChart3, Plus, Trash2, Check, CheckCheck, ExternalLink, Users } from 'lucide-react'
-import { useStore, contactOf, fillTemplate, responseTo, staffName, ROLE_USER } from '../store'
+import { useStore, contactOf, fillTemplate, responseTo, staffName, actingUser } from '../store'
 import { CONTACT_TYPES, INSTITUTION_TYPES } from '../data'
 import { Card, Badge, Modal, Field, PageHeader, SearchBox, Table, Stat, Avatar } from '../components/ui'
 import { fmtDate, daysFromToday, waLink, nowStamp } from '../utils'
@@ -37,7 +37,7 @@ export default function Inbox() {
 // ---------------- email ----------------
 function EmailView() {
   const { db, update, sendEmail, updateEmail, logComm, role, notify } = useStore()
-  const me = ROLE_USER[role]
+  const me = actingUser(role)
   const [params, setParams] = useSearchParams()
   const [folder, setFolder] = useState('Inbox')
   const [q, setQ] = useState('')
@@ -173,7 +173,7 @@ function EmailView() {
 // ---------------- WhatsApp ----------------
 function WhatsAppView() {
   const { db, sendWhatsApp, receiveWhatsApp, update, role, notify } = useStore()
-  const me = ROLE_USER[role]
+  const me = actingUser(role)
   const [params] = useSearchParams()
   const [cid, setCid] = useState(params.get('c') ?? db.whatsapp[db.whatsapp.length - 1]?.contactId)
   const [q, setQ] = useState('')

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus, CalendarDays, Video, MapPin, Phone, Copy, ExternalLink, CalendarClock, CheckCircle2, Users } from 'lucide-react'
-import { useStore, contactName, exhibitionOf, staffName, ROLE_USER } from '../store'
+import { useStore, contactName, exhibitionOf, staffName, actingUser } from '../store'
 import { TODAY, MEETING_PLATFORMS } from '../data'
 import { PageHeader, Card, Badge, Table, SearchBox, Stat, Avatar } from '../components/ui'
 import MeetingModal, { blankMeeting, editableMeeting, copyLink, PlatformIcon } from '../components/MeetingModal'
@@ -12,7 +12,7 @@ const TYPE_ICON = { 'In person': MapPin, Online: Video, 'Phone call': Phone }
 
 export default function Meetings() {
   const { db, role, notify } = useStore()
-  const me = ROLE_USER[role]
+  const me = actingUser(role)
   const [view, setView] = useState('Upcoming')
   const [q, setQ] = useState('')
   const [staff, setStaff] = useState('')

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ClipboardCheck, Plane, LogIn, Star, Mail, Sofa, Undo2 } from 'lucide-react'
-import { useStore, coordOf, coordChecklist, contactName, contactOf, exhibitionOf, fillTemplate, ROLE_USER } from '../store'
+import { useStore, coordOf, coordChecklist, contactName, contactOf, exhibitionOf, fillTemplate, actingUser } from '../store'
 import { TODAY } from '../data'
 import { PageHeader, Card, Badge, Table, Modal, Stat, Tabs, Checks, Progress } from '../components/ui'
 import CoordPanel, { eventDays } from '../components/CoordPanel'
@@ -8,7 +8,7 @@ import { fmtDate, fmtRange, sum } from '../utils'
 
 export default function Coordination() {
   const { db, sendEmail, checkIn, updateCoord, role, notify } = useStore()
-  const me = ROLE_USER[role]
+  const me = actingUser(role)
   const upcoming = db.exhibitions.filter((e) => e.end >= TODAY).sort((a, b) => a.start.localeCompare(b.start))
   const [exId, setExId] = useState(upcoming[0]?.id ?? db.exhibitions[0].id)
   const [open, setOpen] = useState(null)

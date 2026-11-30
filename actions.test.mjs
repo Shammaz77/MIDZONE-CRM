@@ -1,7 +1,7 @@
 // Exercises store actions (approvals, bookings, payments, coordination, automation) without a browser.
 // Run: node actions.test.mjs
 import { createServer } from 'vite'
-globalThis.localStorage = { _s: {}, getItem(k) { return this._s[k] ?? null }, setItem(k, v) { this._s[k] = String(v) } }
+globalThis.localStorage = { _s: {}, getItem(k) { return this._s[k] ?? null }, setItem(k, v) { this._s[k] = String(v) }, removeItem(k) { delete this._s[k] } }
 globalThis.window = { addEventListener() {}, removeEventListener() {} }
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
 const React = (await import('react')).default
@@ -124,6 +124,17 @@ check('conversion creates opportunity', db().opportunities.some((o) => o.id === 
 check('converted lead cannot convert twice', api.convertLead(lid) === null)
 const dup = api.addLead({ name: 'Dup', instType: 'University', country: 'AE', city: '', person: 'X', email: 'ann@tbs.ae', source: 'Email', owner: 'U2' })
 check('conversion reuses existing institution by email', api.convertLead(dup).contactId === conv.contactId)
+
+// staff sign-in
+check('unknown email rejected', api.login('nobody@x.com', 'demo1234') === 'No staff account found for this email')
+check('wrong password rejected', api.login('rahul@greenstage.ae', 'nope') === 'Incorrect password')
+// (the provider renders once here, so the session is checked where it is stored)
+const saved = () => JSON.parse(globalThis.localStorage.getItem('greenstage-crm-session'))
+check('login succeeds and stores the session', api.login('Rahul@greenstage.ae', S.DEMO_PASSWORD) === null && saved()?.staffId === 'U3')
+api.logout()
+check('logout clears session', saved() === null)
+api.staffOps.edit('U6', { active: false })
+check('disabled staff cannot sign in', api.login('arjun@greenstage.ae', 'demo1234').includes('disabled'))
 
 await vite.close()
 console.log(`${ok} passed, ${fail} failed`)

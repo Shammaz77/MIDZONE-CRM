@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Plus, Video, Phone, MapPin, Clock, CalendarDays, Users, List } from 'lucide-react'
-import { useStore, contactName, exhibitionOf, staffName, ROLE_USER } from '../store'
+import { useStore, contactName, exhibitionOf, staffName, actingUser } from '../store'
 import { TODAY } from '../data'
 import { PageHeader, Card, Badge } from '../components/ui'
 import MeetingModal, { blankMeeting, editableMeeting } from '../components/MeetingModal'
@@ -24,7 +24,7 @@ const shiftMonth = (d, n) => {
 
 export default function CalendarPage() {
   const { db, role } = useStore()
-  const me = ROLE_USER[role]
+  const me = actingUser(role)
   const [view, setView] = useState('Month')
   const [cursor, setCursor] = useState(TODAY)
   const [show, setShow] = useState({ Meeting: true, Exhibition: true })

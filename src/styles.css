@@ -1143,3 +1143,33 @@ a.notif { display: block; text-decoration: none; color: inherit; }
 .convert-box { border: 1.5px solid var(--primary); background: var(--g-50); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; }
 .convert-box h4 { color: var(--primary); }
 @media (max-width: 620px) { .inst-picker { grid-template-columns: repeat(2, 1fr); } }
+
+/* ===== profile menu + staff login extras ===== */
+.profile-btn { border: 0; background: transparent; cursor: pointer; padding: 4px 8px 4px 4px; border-radius: 12px; text-align: left; transition: background .15s; }
+.profile-btn:hover, .profile-btn.open { background: var(--g-50); }
+.profile-caret { color: var(--muted); transition: transform .15s; }
+.profile-btn.open .profile-caret { transform: rotate(180deg); }
+.profile-menu { width: 270px; padding: 8px; z-index: 50; }
+.profile-menu-head { display: flex; gap: 12px; align-items: center; padding: 8px 8px 12px; margin-bottom: 6px; border-bottom: 1px solid var(--border); }
+.profile-menu-head .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-item { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; padding: 9px 10px; border-radius: 9px; cursor: pointer; font-weight: 500; color: var(--text); text-decoration: none; text-align: left; }
+.profile-item:hover { background: var(--g-50); color: var(--primary); }
+.profile-item.danger { color: var(--red); margin-top: 4px; border-top: 1px solid var(--border); border-radius: 0 0 9px 9px; padding-top: 11px; }
+.profile-item.danger:hover { background: #fef2f2; color: #b91c1c; }
+.sheet-signout { width: calc(100% - 32px); margin: 6px 16px 18px; justify-content: center; color: var(--red); border-color: #fecaca; }
+.pl-eye { border: 0; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; padding: 4px; border-radius: 6px; }
+.pl-eye:hover { color: var(--primary); }
+@media (max-width: 860px) { .profile-caret { display: none; } .profile-menu { left: auto; right: 10px; width: 260px; } }
+
+/* ===== staff login: single centred card ===== */
+.sl { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: radial-gradient(90% 70% at 50% 0%, var(--g-100) 0%, var(--bg) 60%); }
+.sl-main { width: 100%; display: grid; justify-items: center; gap: 16px; }
+.sl-box { max-width: 440px; margin: 0; padding: 32px 30px 28px; background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--primary); border-radius: 20px; box-shadow: 0 20px 50px rgba(51, 5, 5, .12); }
+.sl-logo { display: block; height: 44px; width: auto; margin: 0 auto 22px; }
+.sl-box h2 { text-align: center; }
+.sl-box > p { text-align: center; }
+.sl-box .pl-input { background: var(--g-50); border-color: var(--g-200); }
+.sl-box .pl-input:focus-within { background: #fff; }
+.sl-foot { font-size: 12.5px; color: var(--muted); }
+.sl-foot a { color: var(--primary); }
+@media (max-width: 480px) { .sl-box { padding: 26px 18px 22px; border-radius: 16px; } }
